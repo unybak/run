@@ -34,7 +34,6 @@ env:
     CODE_REF: ${{ github.event.inputs.code_ref || vars.UNYBAK_CODE_REF || 'main' }}
     CONFIG_REPO: ${{ github.event.inputs.config_repo || vars.UNYBAK_CONFIG_REPO || 'unybak/ssh-config' }}
     LOG_RELEASE_REPO: ${{ vars.UNYBAK_RUN_REPO || github.repository }}
-    RCLONE_REMOTE: ${{ vars.RCLONE_REMOTE || 'OneDrive-m' }}
     RCLONE_BASE_PATH: ${{ vars.RCLONE_BASE_PATH || 'Apps/HOSTYON/backup' }}
 
 jobs:
