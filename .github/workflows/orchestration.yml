@@ -9,20 +9,28 @@ on:
                 required: true
                 default: false
             config_repo:
-                description: ssh_config repository to use
-                required: true
-                default: unybak/ssh-config
+                description: ssh_config repository to use (overrides UNYBAK_CONFIG_REPO var)
+                required: false
+                default: ""
             exec_repo:
-                description: Runner repository to use
-                required: true
-                default: unybak/run
+                description: Runner repository to use (overrides UNYBAK_RUN_REPO var)
+                required: false
+                default: ""
             code_repo:
-                description: Code repository to use
-                required: true
-                default: unybak/code
+                description: Code repository to use (overrides UNYBAK_CODE_REPO var)
+                required: false
+                default: ""
+            code_ref:
+                description: Code repository branch/tag to use (overrides UNYBAK_CODE_REF var)
+                required: false
+                default: ""
 
 env:
     GH_TOKEN: ${{ secrets.ORG_USER_PAT }}
+    CODE_REPO: ${{ github.event.inputs.code_repo || vars.UNYBAK_CODE_REPO || 'unybak/code' }}
+    CODE_REF: ${{ github.event.inputs.code_ref || vars.UNYBAK_CODE_REF || 'main' }}
+    CONFIG_REPO: ${{ github.event.inputs.config_repo || vars.UNYBAK_CONFIG_REPO || 'unybak/config-and-logs' }}
+    EXEC_REPO: ${{ github.event.inputs.exec_repo || vars.UNYBAK_RUN_REPO || github.repository }}
 
 jobs:
     orchestration:
@@ -30,8 +38,8 @@ jobs:
         steps:
             - name: Prepare workspace
               run: |
-                  gh repo clone "${{ github.event.inputs.code_repo }}" code
-                  gh repo clone "${{ github.event.inputs.config_repo }}" code/config
+                  gh repo clone "$CODE_REPO" code -- --branch "$CODE_REF" --single-branch
+                  gh repo clone "$CONFIG_REPO" code/config
 
             - name: Run backup orchestration script
               working-directory: code
@@ -39,5 +47,4 @@ jobs:
                   log_output="${{ github.event.inputs.log_output }}"
                   export log_output
                   chmod +x orchestration.bash
-                  ./orchestration.bash "${{ github.event.inputs.exec_repo }}" \
-                    "${{ github.event.inputs.code_repo }}"
+                  ./orchestration.bash "$EXEC_REPO" "$CODE_REPO" "$CODE_REF" "$CONFIG_REPO"
