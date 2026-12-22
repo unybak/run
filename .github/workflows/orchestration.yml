@@ -29,7 +29,7 @@ env:
     GH_TOKEN: ${{ secrets.ORG_USER_PAT }}
     CODE_REPO: ${{ github.event.inputs.code_repo || vars.UNYBAK_CODE_REPO || 'unybak/code' }}
     CODE_REF: ${{ github.event.inputs.code_ref || vars.UNYBAK_CODE_REF || 'main' }}
-    CONFIG_REPO: ${{ github.event.inputs.config_repo || vars.UNYBAK_CONFIG_REPO || 'unybak/ssh-config' }}
+    CONFIG_REPO: ${{ github.event.inputs.config_repo || vars.UNYBAK_CONFIG_REPO || 'unybak/config-and-logs' }}
     EXEC_REPO: ${{ github.event.inputs.exec_repo || vars.UNYBAK_RUN_REPO || github.repository }}
 
 jobs:

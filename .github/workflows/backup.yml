@@ -32,8 +32,8 @@ env:
     ENCRYPTION_PASSPHRASE: ${{ secrets.ENCRYPTION_PASSPHRASE }}
     CODE_REPO: ${{ github.event.inputs.code_repo || vars.UNYBAK_CODE_REPO || 'unybak/code' }}
     CODE_REF: ${{ github.event.inputs.code_ref || vars.UNYBAK_CODE_REF || 'main' }}
-    CONFIG_REPO: ${{ github.event.inputs.config_repo || vars.UNYBAK_CONFIG_REPO || 'unybak/ssh-config' }}
-    LOG_RELEASE_REPO: ${{ vars.UNYBAK_RUN_REPO || github.repository }}
+    CONFIG_REPO: ${{ github.event.inputs.config_repo || vars.UNYBAK_CONFIG_REPO || 'unybak/config-and-logs' }}
+    LOG_RELEASE_REPO: ${{ vars.LOG_RELEASE_REPO || github.event.inputs.config_repo || vars.UNYBAK_CONFIG_REPO || 'unybak/config-and-logs' }}
     RCLONE_BASE_PATH: ${{ vars.RCLONE_BASE_PATH || 'backup' }}
 
 jobs:
