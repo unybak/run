@@ -8,18 +8,21 @@ on:
 env:
     GH_TOKEN: ${{ secrets.ORG_USER_PAT }}
     RCLONE_CONFIG: ${{ secrets.RCLONE_CONFIG }}
+    CODE_REPO: ${{ vars.UNYBAK_CODE_REPO || 'unybak/code' }}
+    CODE_REF: ${{ vars.UNYBAK_CODE_REF || 'main' }}
+    RCLONE_REMOTE: ${{ vars.RCLONE_REMOTE || 'OneDrive-m' }}
 
 jobs:
     refresh-rclone-tokens:
         runs-on: ubuntu-latest
         steps:
             - name: Prepare workspace
-              run: gh repo clone unybak/code code
+              run: gh repo clone "$CODE_REPO" code -- --branch "$CODE_REF" --single-branch
 
             - name: Run token refresh script
               working-directory: code
               run: |
                   chmod +x refresh-rclone-tokens.bash
                   ./refresh-rclone-tokens.bash \
-                    --remote "OneDrive-m" \
-                    --org "$(echo "$GITHUB_REPOSITORY" | grep -o "^[^/]*")"
+                    --remote "$RCLONE_REMOTE" \
+                    --org "${GITHUB_REPOSITORY%%/*}"

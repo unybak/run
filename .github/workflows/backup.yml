@@ -13,19 +13,29 @@ on:
                 description: Define server that a job should run on
                 required: true
             code_repo:
-                description: Code repository to use
-                required: true
-                default: unybak/code
+                description: Code repository to use (overrides UNYBAK_CODE_REPO var)
+                required: false
+                default: ""
+            code_ref:
+                description: Code repository branch/tag to use (overrides UNYBAK_CODE_REF var)
+                required: false
+                default: ""
             config_repo:
-                description: ssh_config repository to use
-                required: true
-                default: unybak/ssh-config
+                description: ssh_config repository to use (overrides UNYBAK_CONFIG_REPO var)
+                required: false
+                default: ""
 
 env:
     GH_TOKEN: ${{ secrets.ORG_USER_PAT }}
     BAK_SSH_KEY: ${{ secrets.BAK_SSH_KEY }}
     RCLONE_CONFIG: ${{ secrets.RCLONE_CONFIG }}
     ENCRYPTION_PASSPHRASE: ${{ secrets.ENCRYPTION_PASSPHRASE }}
+    CODE_REPO: ${{ github.event.inputs.code_repo || vars.UNYBAK_CODE_REPO || 'unybak/code' }}
+    CODE_REF: ${{ github.event.inputs.code_ref || vars.UNYBAK_CODE_REF || 'main' }}
+    CONFIG_REPO: ${{ github.event.inputs.config_repo || vars.UNYBAK_CONFIG_REPO || 'unybak/ssh-config' }}
+    LOG_RELEASE_REPO: ${{ vars.UNYBAK_RUN_REPO || github.repository }}
+    RCLONE_REMOTE: ${{ vars.RCLONE_REMOTE || 'OneDrive-m' }}
+    RCLONE_BASE_PATH: ${{ vars.RCLONE_BASE_PATH || 'Apps/HOSTYON/backup' }}
 
 jobs:
     backup:
@@ -33,8 +43,8 @@ jobs:
         steps:
             - name: Prepare workspace
               run: |
-                  gh repo clone "${{ github.event.inputs.code_repo }}" code
-                  gh repo clone "${{ github.event.inputs.config_repo }}" code/config
+                  gh repo clone "$CODE_REPO" code -- --branch "$CODE_REF" --single-branch
+                  gh repo clone "$CONFIG_REPO" code/config
 
             - name: Run backup script
               working-directory: code
